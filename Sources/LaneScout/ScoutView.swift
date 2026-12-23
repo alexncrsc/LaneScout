@@ -10,7 +10,7 @@ private enum Theme {
 }
 
 private func number(_ value: Double?) -> String {
-    value.map { String(format: "%.1f", locale: Locale(identifier: "ro_RO"), $0) } ?? "—"
+    value.map { String(format: "%.1f", locale: Locale(identifier: "en_US"), $0) } ?? "—"
 }
 private func percent(_ value: Int?) -> String { value.map { "\($0)%" } ?? "—" }
 
@@ -28,7 +28,7 @@ struct ScoutView: View {
                     OpponentCard(report: model.report(opponent), icon: model.icons[opponent.championName])
                     if model.showAll { rows(lineup.others) }
                     Button(action: model.expand) {
-                        Text(model.showAll ? "Doar oponentul meu" : "Toți inamicii")
+                        Text(model.showAll ? "Only my opponent" : "All enemies")
                             .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(Theme.accent)
                             .frame(maxWidth: .infinity).padding(.vertical, 10)
@@ -56,20 +56,20 @@ struct ScoutView: View {
                 Image(systemName: "xmark").font(.system(size: 10, weight: .bold))
                     .foregroundStyle(Theme.dim).frame(width: 22, height: 22).contentShape(Rectangle())
             }
-            .buttonStyle(.plain).accessibilityLabel("Ascunde fereastra")
+            .buttonStyle(.plain).accessibilityLabel("Hide window")
         }
         .padding(.leading, 14).padding(.trailing, 8).padding(.top, 7)
     }
 
     private var title: String {
         let names = ["TOP": "Top", "JUNGLE": "Jungle", "MIDDLE": "Mid", "BOTTOM": "Bot", "UTILITY": "Support"]
-        guard let role = model.lineup?.role, let name = names[role] else { return "Echipa adversă" }
-        return "Oponentul tău, \(name)"
+        guard let role = model.lineup?.role, let name = names[role] else { return "Enemy team" }
+        return "Your \(name) opponent"
     }
 
     private var keyNotice: some View {
         Button(action: openSettings) {
-            Text(model.hasKey ? "Riot a respins cheia API. Deschide setările." : "Adaugă cheia Riot API în setări.")
+            Text(model.hasKey ? "Riot rejected the API key. Open Settings." : "Add your Riot API key in Settings.")
                 .font(.system(size: 12)).foregroundStyle(Theme.accent)
                 .padding(.horizontal, 14).padding(.vertical, 6).contentShape(Rectangle())
         }.buttonStyle(.plain)
@@ -101,15 +101,15 @@ private struct ChampionIcon: View {
 private func identity(_ report: PlayerReport) -> String {
     switch report.kind {
     case .player: report.riotId
-    case .hidden: "Ascuns"
+    case .hidden: "Hidden"
     case .bot: "Bot"
     }
 }
 
 private func rankText(_ report: PlayerReport) -> String {
     switch report.rank {
-    case .loading: "Se încarcă…"
-    case .failed: report.error == .notFound ? "Profil negăsit" : "Rang indisponibil"
+    case .loading: "Loading…"
+    case .failed: report.error == .notFound ? "Profile not found" : "Rank unavailable"
     case .missing: report.kind == .player ? "Unranked" : "—"
     case .value(let r): "\(r.title), \(r.leaguePoints) LP" + (r.isFlex ? " (Flex)" : "")
     }
@@ -132,7 +132,7 @@ private struct OpponentCard: View {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(report.mastery.value.map(String.init) ?? "—")
                         .font(.system(size: 18, weight: .semibold)).foregroundStyle(Theme.accent)
-                    Text("măiestrie").font(.system(size: 11)).foregroundStyle(Theme.dim)
+                    Text("mastery").font(.system(size: 11)).foregroundStyle(Theme.dim)
                 }
             }
             if report.kind == .player {
@@ -153,17 +153,17 @@ private struct OpponentCard: View {
 
     @ViewBuilder private var recent: some View {
         switch report.recent {
-        case .loading: note("Se încarcă meciurile recente…")
-        case .missing: note("Niciun meci recent")
-        case .failed: note(report.error == .rateLimited ? "Limita Riot API a fost atinsă" : "Meciuri indisponibile")
+        case .loading: note("Loading recent games…")
+        case .missing: note("No recent games")
+        case .failed: note(report.error == .rateLimited ? "Riot API limit reached" : "Games unavailable")
         case .value(let s):
             Grid(alignment: .trailing, horizontalSpacing: 18, verticalSpacing: 6) {
                 GridRow {
                     Text("").frame(maxWidth: .infinity)
-                    Text("Meciuri"); Text("KDA"); Text("Win")
+                    Text("Games"); Text("KDA"); Text("Win")
                 }.font(.system(size: 11)).foregroundStyle(Theme.dim)
-                line(s.rankedOnly ? "Ranked recent" : "Toate modurile", s.overall, Theme.text)
-                line("Pe \(report.champion)", s.onChampion, Theme.accent)
+                line(s.rankedOnly ? "Recent ranked" : "All modes", s.overall, Theme.text)
+                line("On \(report.champion)", s.onChampion, Theme.accent)
             }
         }
     }
@@ -195,7 +195,7 @@ private struct EnemyRow: View {
                     Text(report.champion).font(.system(size: 13, weight: .medium)).lineLimit(1)
                     if let m = report.mastery.value {
                         Text("M\(m)").font(.system(size: 11)).foregroundStyle(Theme.accent)
-                            .accessibilityLabel("Măiestrie \(m)")
+                            .accessibilityLabel("Mastery \(m)")
                     }
                 }
                 Text(report.kind == .player ? rankText(report) : identity(report))

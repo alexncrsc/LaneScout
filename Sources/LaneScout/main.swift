@@ -34,15 +34,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         status.button?.image = NSImage(systemSymbolName: "scope", accessibilityDescription: "LaneScout")
         let menu = NSMenu()
-        menu.addItem(item("Arată fereastra", #selector(showPanel)))
-        menu.addItem(item("Mută fereastra sus", #selector(moveToTop)))
-        loginItem = item("Pornește la autentificare", #selector(toggleLogin))
+        menu.addItem(item("Show window", #selector(showPanel)))
+        menu.addItem(item("Move window to top", #selector(moveToTop)))
+        loginItem = item("Start at login", #selector(toggleLogin))
         menu.addItem(loginItem)
         menu.delegate = self
-        menu.addItem(item("Pornește / oprește demo", #selector(toggleDemo)))
-        menu.addItem(item("Setări…", #selector(showSettings), ","))
+        menu.addItem(item("Turn demo on or off", #selector(toggleDemo)))
+        menu.addItem(item("Settings…", #selector(showSettings), ","))
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Închide LaneScout", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: "Quit LaneScout", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         status.menu = menu
 
         // Necesar pentru Cmd+V în câmpul cheii.
@@ -98,7 +98,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func showSettings() {
         if settings == nil {
             let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(model: model)))
-            w.title = "Setări LaneScout"
+            w.title = "LaneScout Settings"
             w.styleMask = [.titled, .closable]
             w.isReleasedWhenClosed = false
             w.center()
@@ -119,7 +119,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 model.expand()
                 try? await Task.sleep(for: .seconds(6))
             }
-            if let view = panel.contentView, panel.isVisible,
+            if args.contains("--settings") { showSettings(); try? await Task.sleep(for: .seconds(1)) }
+            let window: NSWindow = args.contains("--settings") ? settings ?? panel : panel
+            if let view = window.contentView, window.isVisible,
                let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
                 view.cacheDisplay(in: view.bounds, to: rep)
                 try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
@@ -133,7 +135,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 if CommandLine.arguments.contains("--set-key") {
     let key = (readLine() ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     let saved = !key.isEmpty && KeychainStore.save(key)
-    print(saved ? "Cheia a fost salvată." : "Cheia nu a putut fi salvată.")
+    print(saved ? "Key saved." : "Couldn't save the key.")
     exit(saved ? 0 : 1)
 }
 

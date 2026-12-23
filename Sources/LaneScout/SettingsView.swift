@@ -8,15 +8,18 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Cheie Riot API").font(.headline)
-            SecureField(model.hasKey ? "O cheie este deja salvată" : "RGAPI-…", text: $key)
+            Text("Riot API key").font(.headline)
+            SecureField(model.hasKey ? "A key is already saved" : "RGAPI-…", text: $key)
                 .textFieldStyle(.roundedBorder).onSubmit(save)
-            Text("Cheia de development expiră după 24 de ore. Se salvează doar în Keychain, pe acest Mac.")
+            Link(destination: URL(string: "https://developer.riotgames.com")!) {
+                Label("Get a new key: developer.riotgames.com", systemImage: "arrow.up.right.square")
+            }
+            .pointerStyleLink()
+            Text("Development keys expire after 24 hours. Your key is stored only in Keychain on this Mac.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
-                Link("Obține o cheie", destination: URL(string: "https://developer.riotgames.com")!)
                 Spacer()
-                Button(checking ? "Se verifică…" : "Salvează", action: save)
+                Button(checking ? "Checking…" : "Save", action: save)
                     .keyboardShortcut(.defaultAction).disabled(trimmed.isEmpty || checking)
             }
             if !message.isEmpty { Text(message).font(.callout) }
@@ -35,10 +38,17 @@ struct SettingsView: View {
         message = ""
         Task {
             if let error = await model.saveKey(trimmed) { message = error } else {
-                message = "Cheia funcționează și a fost salvată."
+                message = "The key works and has been saved."
                 key = ""
             }
             checking = false
         }
+    }
+}
+
+private extension View {
+    /// Cursorul „mână” peste link, unde sistemul îl oferă.
+    @ViewBuilder func pointerStyleLink() -> some View {
+        if #available(macOS 15, *) { pointerStyle(.link) } else { self }
     }
 }

@@ -43,9 +43,9 @@ final class AppModel: ObservableObject {
 
     func saveKey(_ key: String) async -> String? {
         do { try await RiotAPI(key: key, endpoints: endpoints).validateKey() }
-        catch RiotError.invalidKey { return "Riot a respins cheia. Verifică dacă a expirat." }
-        catch { return "Nu am putut verifica cheia. Încearcă din nou." }
-        guard KeychainStore.save(key) else { return "Cheia nu a putut fi salvată în Keychain." }
+        catch RiotError.invalidKey { return "Riot rejected this key. Check whether it has expired." }
+        catch { return "Couldn't check the key. Try again." }
+        guard KeychainStore.save(key) else { return "Couldn't save the key to Keychain." }
         useKey(key)
         if !isDemo { reports = [:]; load() }
         return nil
@@ -139,21 +139,21 @@ final class AppModel: ObservableObject {
     func startDemo(laneless: Bool = false) {
         isDemo = true
         let data: [(String, String, String, RankEntry?, Int, StatLine, StatLine)] = [
-            ("Ahri", "MIDDLE", "Vulpea Demo#EUNE", .init(queueType: "RANKED_SOLO_5x5", tier: "EMERALD", rank: "II", leaguePoints: 47, wins: 112, losses: 98), 23,
+            ("Ahri", "MIDDLE", "Demo Fox#EUNE", .init(queueType: "RANKED_SOLO_5x5", tier: "EMERALD", rank: "II", leaguePoints: 47, wins: 112, losses: 98), 23,
              .init(games: 10, wins: 6, kills: 71, deaths: 42, assists: 68), .init(games: 4, wins: 3, kills: 34, deaths: 14, assists: 29)),
-            ("Garen", "TOP", "Exemplu Top#0001", .init(queueType: "RANKED_SOLO_5x5", tier: "PLATINUM", rank: "I", leaguePoints: 12, wins: 64, losses: 70), 11,
+            ("Garen", "TOP", "Example Top#0001", .init(queueType: "RANKED_SOLO_5x5", tier: "PLATINUM", rank: "I", leaguePoints: 12, wins: 64, losses: 70), 11,
              .init(games: 10, wins: 4, kills: 48, deaths: 55, assists: 40), .init(games: 7, wins: 3, kills: 33, deaths: 36, assists: 25)),
-            ("Vi", "JUNGLE", "Exemplu Jungle#0002", .init(queueType: "RANKED_FLEX_SR", tier: "GOLD", rank: "III", leaguePoints: 80, wins: 31, losses: 22), 8,
+            ("Vi", "JUNGLE", "Example Jungle#0002", .init(queueType: "RANKED_FLEX_SR", tier: "GOLD", rank: "III", leaguePoints: 80, wins: 31, losses: 22), 8,
              .init(games: 10, wins: 7, kills: 66, deaths: 39, assists: 92), .init(games: 2, wins: 2, kills: 15, deaths: 6, assists: 21)),
-            ("Jinx", "BOTTOM", "Exemplu ADC#0003", nil, 5,
+            ("Jinx", "BOTTOM", "Example ADC#0003", nil, 5,
              .init(games: 9, wins: 4, kills: 58, deaths: 61, assists: 50), .init()),
             ("Lulu", "UTILITY", "", nil, 0, .init(), .init()),
         ]
         let players = data.map {
             LivePlayer(championName: $0.0, position: laneless ? "" : $0.1, team: "CHAOS", riotId: $0.2)
         }
-        let me = LivePlayer(championName: "Syndra", position: laneless ? "" : "MIDDLE", team: "ORDER", riotId: "Eu#DEMO")
-        lineup = OpponentFinder.lineup(from: LiveSnapshot(activeRiotId: "Eu#DEMO", players: [me] + players))
+        let me = LivePlayer(championName: "Syndra", position: laneless ? "" : "MIDDLE", team: "ORDER", riotId: "Me#DEMO")
+        lineup = OpponentFinder.lineup(from: LiveSnapshot(activeRiotId: "Me#DEMO", players: [me] + players))
         for (player, d) in zip(players, data) where player.visibleIdentity != nil {
             var r = PlayerReport(player: player)
             r.rank = d.3.map { .value($0) } ?? .missing
